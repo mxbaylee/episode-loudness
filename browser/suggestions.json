@@ -1,0 +1,26 @@
+[
+  {
+    "show": "PBS News Hour",
+    "label": "Full show",
+    "date": "Dec 18 · 2026",
+    "level": -25.1,
+    "page": "https://www.pbs.org/newshour/show/december-18-2026-pbs-news-hour-full-episode",
+    "audio": "https://flex2.acast.com/s/pbs-newshour-full-show/u/d3i6fh83elv35t.cloudfront.net/static/2026/12/full_episode_2026-12-18_podcast.mp3"
+  },
+  {
+    "show": "Morningstar · The Long View",
+    "label": "Ben Henry-Moreland on year-end tax moves",
+    "date": "Dec 1 · 2026",
+    "level": -22.6,
+    "page": "https://the-long-view.simplecast.com/episodes/ben-henry-moreland-the-best-tax-moves-depend-on-the-year-youre-having-0_lKEz4w",
+    "audio": "https://afp-956310-injected.calisto.simplecastaudio.com/df59cda3-c121-40eb-b58b-b6205c3ab64a/episodes/398ff106-b34e-4243-ac6e-da6b0e8b7cd6/audio/128/default.mp3?aid=rss_feed&awCollectionId=df59cda3-c121-40eb-b58b-b6205c3ab64a&awEpisodeId=398ff106-b34e-4243-ac6e-da6b0e8b7cd6&feed=5SEwkJYi"
+  },
+  {
+    "show": "KUOW · Seattle Now",
+    "label": "Remembering community organizer KL Shannon",
+    "date": "Dec 21 · 2026",
+    "level": -18.0,
+    "page": "https://omny.fm/shows/seattle-now/in-loving-memory-of-organizing-giant-kl-shannon",
+    "audio": "https://tracking.swap.fm/track/uxCn8UtjXBanXSJB9HIb/traffic.omny.fm/d/clips/fa64d43e-1285-4f73-948e-aeae00546c65/02438091-7fbb-4dc9-9e5c-b17c013df16e/1d3d9025-969e-4f97-9aee-b5250006717c/audio.mp3?utm_source=Podcast&in_playlist=2998c787-c3cb-49fd-b060-b17c013df199"
+  }
+]

@@ -61,18 +61,82 @@ window.localClip = async function(file) {
           description:'First '+(frames/rate).toFixed(1)+' seconds · Full scan covers this excerpt only. Reload to clear imports.'}
 }
 
-window.processFile = async function(file) {
+window.processFile = async function(file, source) {
   $('busy').querySelector('span').textContent = 'Rendering up to 60 seconds in this tab…'
   const clip = await window.localClip(file)
-  const keep = episodes.filter(item => item.id !== clip.id)
+  if (source) {
+    clip.title = source.show
+    clip.voice = source.date
+    clip.description = source.label + ' · Opening excerpt only. Dynamic ads may affect levels.'
+    clip.source = source.page
+  }
+  const keep = episodes.filter(item => !source || item.source !== source.page)
   const imports = keep.filter(item => item.local)
   if (imports.length >= 2) keep.splice(keep.indexOf(imports[0]),1)
   const removed = episodes.filter(item => !keep.includes(item))
   selectLibrary([...keep,clip],clip.id)
+  for (const b of document.querySelectorAll('#suggestions button')) {
+    b.textContent = episodes.some(e => e.source === b.dataset.page) ? 'Play loaded clip' : 'Load opening'
+  }
   for (const item of removed) {
     for (const t of Object.values(item.tracks)) {
       URL.revokeObjectURL(t.audio)
       URL.revokeObjectURL(t.csv)
     }
+  }
+}
+
+async function loadOpening(item) {
+  const loaded = episodes.find(ep => ep.source === item.page)
+  if (loaded) {
+    changeEpisode(loaded)
+    $('suggested').open = false
+    $('studio').scrollIntoView({block:'start'})
+    play()
+    return
+  }
+  $('busy').querySelector('span').textContent = 'Requesting the opening from '+item.show+'…'
+  let bytes
+  try {
+    const response = await fetch(item.audio, {
+      credentials:'omit', referrerPolicy:'no-referrer', headers:{Range:'bytes=0-2097151'},
+      signal:AbortSignal.timeout(25000)
+    })
+    if (response.status !== 206) {
+      await response.body?.cancel()
+      throw Error('The publisher did not offer a partial download.')
+    }
+    bytes = await response.arrayBuffer()
+  } catch {
+    throw Error('Could not stream this opening. Follow the episode link to save the MP3, then choose Open audio.')
+  }
+  await window.processFile(new File([bytes],item.show+'.mp3',{type:'audio/mpeg'}),item)
+  if (episodes.filter(ep => ep.local).length === 2) {
+    $('suggested').open = false
+    $('studio').scrollIntoView({block:'start'})
+  }
+}
+
+const openSuggestions = location.hash === '#suggested'
+window.setupSuggestions = async function() {
+  try {
+    const list = await (await fetch('./suggestions.json')).json()
+    for (const item of list) {
+      const row = child($('suggestions'),'article')
+      const info = child(row,'div')
+      child(info,'strong',item.show)
+      const link = child(info,'a',item.label+' ↗')
+      link.href = item.page
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      child(info,'small',item.date)
+      child(row,'span',number(item.level)+' LUFS')
+      const button = child(row,'button','Load opening')
+      button.dataset.page = item.page
+      button.onclick = () => importAudio(() => loadOpening(item))
+    }
+    if (openSuggestions) $('suggested').open = true
+  } catch {
+    $('suggested').hidden = true
   }
 }

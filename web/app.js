@@ -53,18 +53,24 @@ $('file').onchange = async () => {
   const [file] = $('file').files
   $('file').value = ''
   if (!file) return
+  await importAudio(() => window.processFile(file))
+}
+async function importAudio(load) {
+  if ($('open').disabled) return
   player?.pause()
   stopPreview()
   showError()
   $('open').disabled = $('start').disabled = true
   $('busy').hidden = false
-  $('busy').querySelector('span').textContent = 'Analyzing ' + file.name + ' locally. Long recordings can take several minutes.'
+  $('busy').querySelector('span').textContent = 'Preparing audio…'
+  document.querySelectorAll('#suggestions button').forEach(b => { b.disabled = true })
   try {
-    await window.processFile(file)
+    await load()
   } catch (error) {
     showError(error.message)
   } finally {
     $('open').disabled = $('start').disabled = false
+    document.querySelectorAll('#suggestions button').forEach(b => { b.disabled = false })
     $('busy').hidden = true
   }
 }
@@ -130,6 +136,7 @@ function renderView(start, resume) {
   pressed($('scan'), condition === 'scan')
   pressed($('live'), condition === 'live')
   $('summary').hidden = $('meter').hidden = blind
+  if ($('suggested')) $('suggested').hidden = blind
   $('test').hidden = !blind
   $('compare').hidden = blind || episodes.length < 2
   $('exportOverview').hidden = !saved.length
@@ -624,4 +631,8 @@ $('transition').onclick = async () => {
 $('open').disabled = true
 loadLibrary()
   .catch(error => showError(error.message))
-  .finally(() => { $('busy').hidden = true; $('open').disabled = false })
+  .finally(() => {
+    $('busy').hidden = true
+    $('open').disabled = false
+    window.setupSuggestions?.()
+  })

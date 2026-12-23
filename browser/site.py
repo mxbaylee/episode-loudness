@@ -9,7 +9,7 @@ from fixtures import EPISODES, RATE, filter_pcm, ffmpeg, master, tune
 
 SITE = Path('build/site')
 HEAD = """<meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'">"""
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; connect-src 'self' blob: https://*.acast.com https://*.simplecastaudio.com https://tracking.swap.fm https://traffic.omny.fm https://*.tritondigital.com; worker-src 'self'; base-uri 'none'; form-action 'none'">"""
 INTRO = """<aside class="about">
       <strong>Podcast loudness lab</strong>
       <span>Compare automatic matching for
@@ -17,7 +17,15 @@ INTRO = """<aside class="about">
         Independent experiment awaiting a project decision.</span>
       <a href="https://github.com/mxbaylee/episode-loudness">Source ↗</a>
       <p>Choose Open audio to compare the first minute of a podcast. Your two latest clips stay in this tab. No uploads.</p>
-    </aside>"""
+    </aside>
+    <details id="suggested">
+      <summary>Suggested episodes <span>Try a 7.1 LU jump between shows</span></summary>
+      <p>Load PBS and Seattle Now, then choose <strong>Hear transition</strong>. Compare Original with A and B.
+        These first-minute readings were measured on December 23, 2026. Ads and introductions can change.</p>
+      <div id="suggestions"></div>
+      <p>Load opening contacts the podcast host and its delivery partners. If streaming is unavailable,
+        use the episode link to save the MP3 and choose Open audio. Nothing is uploaded.</p>
+    </details>"""
 
 
 def voice(part, name):
@@ -66,6 +74,7 @@ def assets():
     (SITE/'index.html').write_text(html)
     for path in ['web/app.js', 'web/style.css', 'browser/worker.js', 'browser/local.js']:
         shutil.copy(path, SITE)
+    shutil.copy('browser/suggestions.json', SITE)
     shutil.copytree('browser/licenses', SITE/'licenses', dirs_exist_ok=True)
 
 

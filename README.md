@@ -10,6 +10,20 @@ Can a podcast player make switching shows less jarring without flattening the st
 
 This independent experiment relates to [AntennaPod #2187](https://github.com/AntennaPod/AntennaPod/issues/2187). The issue still carries **Needs: Decision** as of December 23, 2026. We recognize that AntennaPod asks contributors to wait for approval before starting feature work. This repository contains an isolated listening experiment. It makes no changes to the app and implies no upstream endorsement.
 
+## Suggested episodes
+
+[Open the suggestions](https://mxbaylee.github.io/episode-loudness/#suggested) and load PBS and Seattle Now to try a 7.1 LU change. Select **Original** and **Hear transition**. Reverse the order and try A or B at the same volume. The preview plays six seconds from each opening. The measurements below cover the full first minute.
+
+| Podcast | Episode | Opening LUFS |
+|---|---|---:|
+| PBS News Hour | [December 18 full episode](https://www.pbs.org/newshour/show/december-18-2026-pbs-news-hour-full-episode) | −25.1 |
+| Morningstar · The Long View | [Ben Henry-Moreland on year-end tax moves](https://the-long-view.simplecast.com/episodes/ben-henry-moreland-the-best-tax-moves-depend-on-the-year-youre-having-0_lKEz4w) | −22.6 |
+| KUOW · Seattle Now | [Remembering KL Shannon](https://omny.fm/shows/seattle-now/in-loving-memory-of-organizing-giant-kl-shannon) | −18.0 |
+
+I sampled three full PBS News Hour openings and six openings from each of the other two shows on December 23, 2026. FFmpeg measured integrated loudness over 60 seconds with mono counted twice. These are examples of a cross-show difference. Dynamic ads, regional edits and episode introductions can change the readings. They do not establish the level of an entire show or a person's voice.
+
+**Load opening** asks the publisher's delivery network directly for up to 2 MiB. The request can reach ad or analytics providers. The recordings are never hosted here. If a link expires or your browser blocks a request, follow the publisher link and use Open audio with your own copy.
+
 ## Try your own shows
 
 Choose **Open audio** twice. Select two podcasts, then press **Hear transition**. The browser processes up to the first minute of each in a worker. Only the two latest imports stay in memory. Use MP3 for long episodes. Other browser-supported mono or stereo clips must fit within five minutes and 32 MiB. MP3 decoding reads up to 3 MiB from the start, so unusually large cover art or an unsupported decoder may require trimming first.
