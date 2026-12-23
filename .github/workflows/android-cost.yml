@@ -32,9 +32,17 @@ jobs:
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
           sdkmanager --install "emulator" "$image" </dev/null
-          echo no | avdmanager create avd -n levelcheck -k "$image"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd="$ANDROID_AVD_HOME/levelcheck.avd"
+          avdmanager create avd -n levelcheck -k "$image" -p "$avd" -d pixel_6 --force <<<no
+          test -f "$avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/levelcheck.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd levelcheck -no-snapshot -no-audio \
-            -no-window -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 \
+            -no-window -no-boot-anim -gpu swiftshader -accel on -cores 2 \
             > "$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           trap 'tail -50 "$RUNNER_TEMP/emulator.log"' ERR
