@@ -10,7 +10,11 @@ const episodes = JSON.parse(fs.readFileSync(path.join(tmp,'examples.json')))
 for (const ep of episodes) {
   const input = fs.readFileSync(path.join(tmp,ep.id+'.pcm'))
   const pcm = input.buffer.slice(input.byteOffset,input.byteOffset+input.length)
-  ep.tracks = render({pcm, rate:ep.rate, channels:1, hostStart:ep.segments.at(-1).start},engine.main)
+  ep.tracks = render({pcm, rate:ep.rate, channels:1, hostStart:ep.segments.find(s=>s.kind==='host').start},engine.main)
+  if (ep.id === '04-peak-test') {
+    const [a,b,c] = ['scan-a','scan-plus3','scan-plus6'].map(name=>ep.tracks[name].lufs)
+    if (!(a+1 < b && b+1 < c)) throw Error('Peak demonstration needs three distinct levels.')
+  }
   fs.mkdirSync(path.join(site,ep.id),{recursive:true})
   for (const [name,t] of Object.entries(ep.tracks)) {
     if (t.host == null || t.lufs == null) throw Error('Missing speech measurement.')

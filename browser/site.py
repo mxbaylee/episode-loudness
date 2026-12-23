@@ -1,5 +1,7 @@
-"""Build only the three public examples. Never read the private studio library."""
+"""Build only the public examples. Never read the private studio library."""
+from array import array
 from pathlib import Path
+import math
 import json
 import shutil
 import subprocess
@@ -37,6 +39,28 @@ def voice(part, name):
                             f'afade=t=out:st={part.seconds-0.04}:d=0.04')[0]
 
 
+def peak_example(tmp):
+    """Repeat the quiet voice with sparse and frequent percussion."""
+    stem = '04-peak-test'
+    length = 12 * RATE
+    take = array('h', (tmp/'01-river-quiet.pcm').read_bytes()[:2 * length])
+    for i in range(RATE // 100):
+        take[-1-i] = round(take[-1-i] * i / (RATE // 100))
+    samples = take + array('h', (round(x * 10**0.2) for x in take))
+    # Brief, windowed taps in the quieter passage and the louder repeat.
+    tap = [math.sin(math.pi*i/192)**2 * math.cos(2*math.pi*1000*i/RATE)
+           for i in range(192)]
+    for pos in [5 * RATE, *range(length, 2 * length, RATE // 4)]:
+        for i, value in enumerate(tap):
+            samples[pos+i] = round(29500 * value + samples[pos+i] * (1-abs(value)))
+    (tmp/(stem+'.pcm')).write_bytes(samples.tobytes())
+    return dict(id=stem, fixture=stem+'.wav', title='One tap, then many',
+                description='Start at low volume. The same voice repeats 4 dB louder at 0:12. Listen for the voice dipping between taps.',
+                duration=24, rate=RATE, channels=1, voice='eSpeak NG · en-us',
+                segments=[dict(start=0, end=12, kind='host', label='Single tap'),
+                          dict(start=12, end=24, kind='host', label='Repeated taps')])
+
+
 def examples(tmp):
     takes = {}
     manifest = []
@@ -58,6 +82,7 @@ def examples(tmp):
         manifest.append(dict(id=stem, fixture=stem+'.wav', title=title, description=description,
                              segments=segments, duration=segments[-1]['end'], channels=1,
                              rate=RATE, voice='eSpeak NG · '+name))
+    manifest.append(peak_example(tmp))
     (tmp/'examples.json').write_text(json.dumps(manifest))
 
 
@@ -68,9 +93,17 @@ def assets():
                         'First minute of an MP3 or a short browser-compatible clip')
     html = html.replace('Up to 1 GiB and 3 hours. Analysis stays on this computer.',
                         'MP3 or clips up to five minutes and 32 MiB. All processing stays in this tab.')
+    html = html.replace('Host is the median loudness of marked host passages.',
+                        'Host covers the continuous speech section from the first host marker to the end.')
     html = html.replace('A dash means no reading was available.',
                         'A dash means no reading was available. Browser measurements use the same '
                         'Java meter as the renderer. The desktop lab adds an independent FFmpeg meter and loudness range.')
+    html = html.replace('<!-- peak-mode -->', '<button id="peaks" aria-pressed="false">Peak test</button>')
+    html = html.replace('<!-- peak-guide -->', '''<div id="peakGuide" hidden>
+          <p>A sets one gain for the whole clip. A+3 and A+6 can raise it further and limit brief peaks.</p>
+          <button id="tapExample">Try the tap example</button>
+          <strong id="peakDelta"></strong>
+        </div>''')
     (SITE/'index.html').write_text(html)
     for path in ['web/app.js', 'web/style.css', 'browser/worker.js', 'browser/local.js']:
         shutil.copy(path, SITE)

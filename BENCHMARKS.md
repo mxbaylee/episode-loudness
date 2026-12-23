@@ -63,7 +63,7 @@ For 6 Minute English and Up First, the peak cap gave A and B the same correction
 
 ## Peak protection experiment
 
-**Take A with up to 6 dB of extra gain into listening tests, with +3 as the conservative comparison.** The current browser demo and the regular desktop renderer still use the original cap. This follow-up varies one part of scan A. It leaves the loudness meter, playback strategy and live mode alone.
+**Take A with up to 6 dB of extra gain into listening tests, with +3 as the conservative comparison.** [Try the browser peak test](https://mxbaylee.github.io/episode-loudness/?mode=peaks#04-peak-test.wav) to hear these choices. The regular Full scan still uses the original cap. This follow-up varies one part of scan A. It leaves the loudness meter, playback strategy and live mode alone.
 
 A aims for −16 LUFS with at most +12 dB of gain. The original scan also caps the gain so the largest reconstructed peak will reach at most −2 dBTP. The +3 and +6 variants relax that second constraint by up to 3 or 6 dB. The target-only variant drops the scan cap. Each variant still runs the same linked −1.5 dBTP limiter with 5 ms look-ahead and 100 ms release. FFmpeg independently checks the quantized result against −1 dBTP.
 

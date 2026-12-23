@@ -1,11 +1,17 @@
 'use strict'
 
 const $ = id => document.getElementById(id)
-const versions = [
+const regularVersions = [
   { badge: '–', name: 'Original', color: '#d4dbdf' },
   { badge: 'A', name: 'Integrated', color: '#ff8558' },
   { badge: 'B', name: 'Typical', color: '#63ddc3' },
   { badge: 'C', name: 'Compressed', color: '#b9a0ff' },
+]
+const peakVersions = [
+  regularVersions[0],
+  { ...regularVersions[1], name: 'Current cap' },
+  { badge: 'A+3', name: 'Up to 3 dB', color: '#8ecbff' },
+  { badge: 'A+6', name: 'Up to 6 dB', color: '#ffd46b' },
 ]
 const stamp = seconds => {
   const minutes = Math.floor(seconds / 60)
@@ -25,9 +31,17 @@ function showError(message = '') {
   $('error').textContent = message
   $('error').hidden = !message
 }
-let episodes = [], episode, condition = 'scan', blind = false
-let selected = 0, sample = 0, axis = 1, session
-const track = index => episode.tracks[index ? condition + '-' + 'abc'[index - 1] : 'original']
+const modes = $('peaks') ? ['scan', 'peaks', 'live'] : ['scan', 'live']
+const startPeaks = $('peaks') && new URLSearchParams(location.search).get('mode') === 'peaks'
+let episodes = [], episode, condition = startPeaks ? 'peaks' : 'scan', blind = false
+let versions = startPeaks ? peakVersions : regularVersions
+let selected = startPeaks ? 1 : 0, sample = 0, axis = 1, session
+function stemFor(index) {
+  if (!index) return 'original'
+  if (condition === 'peaks') return ['scan-a', 'scan-plus3', 'scan-plus6'][index - 1]
+  return condition + '-' + 'abc'[index - 1]
+}
+const track = index => episode.tracks[stemFor(index)]
 const current = () => blind ? session.pairs[session.votes.length][sample] : selected
 
 async function loadLibrary(id) {
@@ -104,10 +118,21 @@ $('episode').onchange = () => changeEpisode(episodes[$('episode').selectedIndex]
 for (const [id, offset] of [['prev', -1], ['next', 1]]) {
   $(id).onclick = () => changeEpisode(episodes[(episodes.indexOf(episode) + offset + episodes.length) % episodes.length])
 }
-for (const mode of ['scan', 'live']) {
+if ($('tapExample')) {
+  $('tapExample').onclick = () => changeEpisode(episodes.find(ep => ep.id === '04-peak-test'))
+}
+for (const mode of modes) {
   $(mode).onclick = () => {
     if (mode === condition) return
+    if (mode === 'peaks' || condition === 'peaks') {
+      if (selected > 1) selected = 1
+      const url = new URL(location.href)
+      if (mode === 'peaks') url.searchParams.set('mode', mode)
+      else url.searchParams.delete('mode')
+      history.replaceState(null, '', url)
+    }
     condition = mode
+    versions = mode === 'peaks' ? peakVersions : regularVersions
     renderView(blind ? 0 : position, !blind && playing())
   }
 }
@@ -133,8 +158,18 @@ function renderView(start, resume) {
   showError()
   pressed($('blind'), blind)
   pressed($('overview'), !blind)
-  pressed($('scan'), condition === 'scan')
-  pressed($('live'), condition === 'live')
+  for (const mode of modes) pressed($(mode), condition === mode)
+  if ($('peakGuide')) {
+    $('peakGuide').hidden = blind || condition !== 'peaks'
+    $('tapExample').hidden = episode.id === '04-peak-test'
+    if (!blind && condition === 'peaks') {
+      const delta = i => Math.max(0, track(i).scanGain - track(1).scanGain)
+      $('peakDelta').textContent = delta(3) < 0.05
+        ? 'All three settings use essentially the same gain here.'
+        : 'Before limiting, A+3 adds ' + number(delta(2)) + ' dB and A+6 adds ' +
+          number(delta(3)) + ' dB on this clip.'
+    }
+  }
   $('summary').hidden = $('meter').hidden = blind
   if ($('suggested')) $('suggested').hidden = blind
   $('test').hidden = !blind
@@ -182,8 +217,9 @@ function switchTrack(start, resume) {
     const filename = (episode.fixture || 'local-clip').replace(/\.wav$/,'')+'-'+(selected ? condition+'-'+versions[selected].badge : 'original')
     $('wav').download = filename+'.wav'
     $('csv').download = filename+'.csv'
-    const source = condition === 'scan' ? 'Full scan uses the entire clip.' : 'Live uses only audio heard so far.'
-    $('hint').textContent = source + ' Switch versions at the same time position. Downloads use ' + versions[selected].name + '.'
+    const source = condition === 'live' ? 'Live uses only audio heard so far.' : 'Full scan uses the entire clip.'
+    const label = condition === 'peaks' && selected ? versions[selected].badge : versions[selected].name
+    $('hint').textContent = source + ' Switch versions at the same time position. Downloads use ' + label + '.'
     drawChart()
   }
   loadAudio(data.audio, start, resume)
@@ -601,7 +637,7 @@ $('transition').onclick = async () => {
   showError()
   const pair = [episode, episodes.find(item => item.id === $('destination').value)]
   if ($('reverse').checked) pair.reverse()
-  const stem = selected ? condition + '-' + 'abc'[selected-1] : 'original'
+  const stem = stemFor(selected)
   try {
     context ??= new AudioContext()
     const session = preview = {nodes:[], output:context.createGain()}

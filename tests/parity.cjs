@@ -21,11 +21,14 @@ for (const [rate,channels] of [[48000,1],[44100,2]]) {
     const file = path.join(dir,'input.pcm')
     fs.writeFileSync(file,Buffer.from(pcm.buffer))
     execFileSync('java',['-cp','build/classes/java/main','Render',file,String(rate),String(channels),dir])
+    execFileSync('javac',['-cp','build/classes/java/main','-d',dir,'experiments/PeakTrial.java'])
+    execFileSync('java',['-cp',dir+path.delimiter+'build/classes/java/main','PeakTrial',file,String(rate),String(channels)])
     const result = render({pcm:pcm.buffer,rate,channels,hostStart:-1},engine.main)
     assert.deepEqual(Buffer.from(result.original.audio.subarray(44)),Buffer.from(pcm.buffer))
-    for (const name of ['scan-a','scan-b','scan-c','live-a','live-b','live-c']) {
+    assert(result['scan-a'].lufs < result['scan-plus6'].lufs)
+    for (const name of ['scan-a','scan-plus3','scan-plus6','scan-b','scan-c','live-a','live-b','live-c']) {
       const actual = new Int16Array(result[name].audio.buffer,44)
-      const data = fs.readFileSync(path.join(dir,name+'.pcm'))
+      const data = fs.readFileSync(path.join(dir,name.replace('scan-plus','plus')+'.pcm'))
       const expected = new Int16Array(data.buffer,data.byteOffset,data.byteLength/2)
       assert.equal(expected.length,pcm.length)
       assert.equal(actual.length,pcm.length)

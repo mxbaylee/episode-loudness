@@ -31,7 +31,7 @@ public final class Browser implements Render.IO {
 
     public static void main(String[] args) throws IOException {
         Browser io = new Browser();
-        new Render(io.rate, io.channels).run(io);
+        new Render(io.rate, io.channels).run(io, true);
         io.original();
     }
 
@@ -75,7 +75,7 @@ public final class Browser implements Render.IO {
             boolean complete = used == samples.length * 2;
             if (complete) {
                 overall.tick(samples);
-                // The built-in examples have one labeled host region ending at EOF.
+                // The built-in examples have continuous host speech from the first host label to EOF.
                 if (start >= 0 && time > start) host.tick(samples);
             }
             emit(name, pcm, used, time, estimate, desired, gain, compression, limiter,

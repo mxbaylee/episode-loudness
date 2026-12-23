@@ -10,6 +10,14 @@ Can a podcast player make switching shows less jarring without flattening the st
 
 This independent experiment relates to [AntennaPod #2187](https://github.com/AntennaPod/AntennaPod/issues/2187). The issue still carries **Needs: Decision** as of December 23, 2026. We recognize that AntennaPod asks contributors to wait for approval before starting feature work. This repository contains an isolated listening experiment. It makes no changes to the app and implies no upstream endorsement.
 
+## Listen to the peak test
+
+[Open **One tap, then many**](https://mxbaylee.github.io/episode-loudness/?mode=peaks#04-peak-test.wav) at low volume. Press play, then switch between **A**, **A+3** and **A+6**. At 0:12 the voice repeats 4 dB louder with frequent taps. Does the voice dip between taps? Choose **Net gain** to see when the limiter acts.
+
+Each version scans the same clip. A+3 and A+6 allow up to 3 or 6 dB more gain than A when loud peaks would otherwise hold the entire clip down. They share A’s −16 LUFS target and limiter. The labels describe maximum allowances. Some clips sound identical.
+
+Choose **Peak test** on your own recording or a suggested episode. **Hear transition** applies the selected version to both clips. **Blind test** compares the three peak settings in random pairs and saves votes separately from Full scan and Live. The tap example uses synthetic speech and short percussion, a listening illustration of the [desktop measurements](BENCHMARKS.md#peak-protection-experiment).
+
 ## Suggested episodes
 
 [Open the suggestions](https://mxbaylee.github.io/episode-loudness/#suggested) and load PBS and Seattle Now to try a 7.1 LU change. Select **Original** and **Hear transition**. Reverse the order and try A or B at the same volume. The preview plays six seconds from each opening. The measurements below cover the full first minute.
@@ -45,7 +53,7 @@ python3 -m browser.site
 python3 -m http.server 8000 --directory build/site --bind 127.0.0.1
 ```
 
-The parity test compares every output sample of all six variants against the JVM on a mono 48 kHz and stereo 44.1 kHz signal. Its tolerance is one 16-bit PCM count. See the [TeaVM license](browser/licenses/TeaVM-LICENSE.txt) and [notices](browser/licenses/TeaVM-NOTICE.txt) for the browser runtime.
+The parity test compares every output sample of all eight adjusted versions against the JVM, including both peak allowances from the standalone benchmark, on a mono 48 kHz and stereo 44.1 kHz signal. Its tolerance is one 16-bit PCM count. See the [TeaVM license](browser/licenses/TeaVM-LICENSE.txt) and [notices](browser/licenses/TeaVM-NOTICE.txt) for the browser runtime.
 
 ## Desktop listening lab
 
@@ -70,7 +78,7 @@ The runner writes local CSVs under `state/podcasts/openings` or `state/podcasts/
 
 ## Peak protection experiment
 
-[Compare four ways to handle loud peaks](BENCHMARKS.md#peak-protection-experiment) while keeping A’s integrated loudness estimate fixed. This is a desktop experiment. The browser and regular studio still use the original cap.
+[Compare four ways to handle loud peaks](BENCHMARKS.md#peak-protection-experiment) while keeping A’s integrated loudness estimate fixed. The browser’s Peak test includes the current cap and both bounded alternatives. The target-only comparison runs on desktop.
 
 With JDK 21, Python 3.10+ and FFmpeg installed, run any of the following from the repository root. The first two commands use the same local folder layout as the podcast benchmark. The last two use generated recordings. On macOS the fixture generator uses system voices. Check the fixture manifest before interpreting speech results on other systems.
 
@@ -125,7 +133,7 @@ The first run synthesizes sources and caches renders. Rerunning the benchmark us
 - **A** uses integrated K-weighted loudness with overlapping 400 ms blocks, absolute and relative gates, and 0.1 LU histogram bins. Mono is counted as dual mono.
 - **B** uses the median of eligible three-second windows one second apart. It uses A until three windows qualify. Music also counts.
 - **C** uses a linked 2:1 soft-knee compressor followed by A. Its 50 ms RMS detector uses the louder channel, a −18 dBFS threshold, 6 dB knee, 20 ms attack and 300 ms release.
-- All aim for −16 LUFS with at most 12 dB boost. A scan caps constant gain at −2 dBTP of predicted output. Live waits one active second then moves up at most 1 dB/s or down 3 dB/s. Gain freezes during inactivity. All outputs use a linked 5 ms look-ahead limiter at −1.5 dBTP with 4× interpolation. FFmpeg independently meters quantized output with silence padding for the peak check. The runner rejects reported peaks at or above −1.0 dBTP to allow for rounding.
+- All aim for −16 LUFS with at most 12 dB boost. The standard scan caps constant gain at −2 dBTP of predicted output. The peak test varies that allowance. Live waits one active second then moves up at most 1 dB/s or down 3 dB/s. Gain freezes during inactivity. All outputs use a linked 5 ms look-ahead limiter at −1.5 dBTP with 4× interpolation. FFmpeg independently meters quantized output with silence padding for the peak check. The runner rejects reported peaks at or above −1.0 dBTP to allow for rounding.
 - Each trace shows end-of-interval time, estimate, desired correction for the next interval, applied gain, compression, limiter gain, deepest limiter gain in the interval, three-second loudness and total gain. Net gain sums the three simultaneous adjustments. CSV resolution is 100 ms with a final partial interval. Charts thin long series and omit unavailable loudness.
 
 ## Read the score files

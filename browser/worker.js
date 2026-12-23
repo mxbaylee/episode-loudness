@@ -1,6 +1,6 @@
 'use strict'
 
-// The build uses this same adapter to prepare the three built-in recordings.
+// The build uses this same adapter to prepare the built-in recordings.
 function render(job, run) {
   const {rate, channels, pcm} = job
   const tracks = {}
@@ -11,6 +11,7 @@ function render(job, run) {
     const track = tracks[name] ??= {
       audio: new Uint8Array(pcm.byteLength + 44), offset:44, csv:header, points:[], lra:null
     }
+    if (name.startsWith("scan-")) track.scanGain = rounded(gain)
     track.audio.set(block.subarray(0,used), track.offset)
     track.offset += used
     const short = level > -70 ? rounded(level) : null
@@ -22,7 +23,7 @@ function render(job, run) {
   self.finish = (name, lufs, peak, host) => {
     const track = tracks[name]
     if (track.offset !== track.audio.length) throw Error('The output length changed.')
-    if (name !== 'original' && peak > -1) throw Error('Peak check failed. Try a different clip.')
+    if (name !== 'original' && !(peak < -1)) throw Error('Peak check failed. Try a different clip.')
     delete track.offset
     Object.assign(track,{lufs:rounded(lufs),peak:rounded(peak),host:rounded(host)})
     const view = new DataView(track.audio.buffer)
@@ -41,7 +42,7 @@ function render(job, run) {
     view.setUint32(40,pcm.byteLength,true)
   }
   run([])
-  if (Object.keys(tracks).length !== 7) throw Error('Incomplete rendering.')
+  if (Object.keys(tracks).length !== 9 || !tracks['scan-plus3'] || !tracks['scan-plus6']) throw Error('Incomplete rendering.')
   return tracks
 }
 

@@ -100,6 +100,10 @@ public final class Render {
     }
 
     void run(IO io) throws IOException {
+        run(io, false);
+    }
+
+    void run(IO io, boolean comparePeaks) throws IOException {
         Analysis scan = new Analysis();
         TruePeak.Scan raw = new TruePeak.Scan(channels);
         TruePeak.Scan processed = new TruePeak.Scan(channels);
@@ -124,6 +128,8 @@ public final class Render {
         Activity clock = new Activity();
         try (InputStream in = io.open();
              Output sa = new Output(io, "scan-a", full.a, peak);
+             Output plus3 = comparePeaks ? new Output(io, "scan-plus3", full.a, peak, 3) : null;
+             Output plus6 = comparePeaks ? new Output(io, "scan-plus6", full.a, peak, 6) : null;
              Output sb = new Output(io, "scan-b", full.b, peak);
              Output sc = new Output(io, "scan-c", full.c, compressedPeak);
              Output la = new Output(io, "live-a");
@@ -136,6 +142,10 @@ public final class Render {
                 clock.observe(n);
                 Estimates prefix = live.estimates();
                 sa.render(original, n, null, full.a, 0);
+                if (comparePeaks) {
+                    plus3.render(original, n, null, full.a, 0);
+                    plus6.render(original, n, null, full.a, 0);
+                }
                 sb.render(original, n, null, full.b, 0);
                 sc.render(compressed, n, null, full.c, live.compression);
                 la.render(original, n, clock, prefix.a, 0);
@@ -144,6 +154,10 @@ public final class Render {
             }
             if (frames != 0) throw new IOException("PCM length changed between passes");
             for (Output out : new Output[]{sa, sb, sc, la, lb, lc}) out.finish();
+            if (comparePeaks) {
+                plus3.finish();
+                plus6.finish();
+            }
         }
     }
 
@@ -198,9 +212,13 @@ public final class Render {
         }
 
         Output(IO io, String name, double estimate, double peak) throws IOException {
+            this(io, name, estimate, peak, 0);
+        }
+
+        Output(IO io, String name, double estimate, double peak, double allowance) throws IOException {
             this(io, name);
             double peakDb = peak > 0 ? 20 * Math.log10(peak) : Double.NEGATIVE_INFINITY;
-            gain = desired = Math.min(correction(estimate), -2 - peakDb);
+            gain = desired = Math.min(correction(estimate), -2 - peakDb + allowance);
             sink.scan(estimate, peakDb, gain);
         }
 
