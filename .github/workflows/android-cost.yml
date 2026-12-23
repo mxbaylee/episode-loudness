@@ -25,6 +25,9 @@ jobs:
           java-version: '21'
       - name: Start headless Android
         run: |
+          tools=$(find -L "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
+          test -x "$tools"
+          export PATH="$(dirname "$tools"):$ANDROID_HOME/platform-tools:$PATH"
           image='system-images;android-35;google_apis;x86_64'
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
@@ -58,4 +61,4 @@ jobs:
           retention-days: 14
       - name: Stop emulator
         if: always()
-        run: adb emu kill || true
+        run: '"$ANDROID_HOME/platform-tools/adb" emu kill || true'
