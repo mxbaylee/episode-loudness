@@ -1,0 +1,17 @@
+/state/
+/build/
+__pycache__/
+*.pyc
+*.class
+.DS_Store
+*.pcm
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aiff
+*.ogg
+*.opus
+*.aac
+*.csv
+/.gradle/

@@ -1,0 +1,17 @@
+plugins { id 'java' }
+
+repositories { mavenCentral() }
+configurations { compilerTool }
+dependencies {
+    implementation 'org.teavm:teavm-jso-apis:0.14.1'
+    compilerTool 'org.teavm:teavm-cli:0.14.1'
+}
+sourceSets.main.java.srcDirs = ['src', 'browser']
+java.sourceCompatibility = JavaVersion.VERSION_21
+tasks.register('engine', JavaExec) {
+    dependsOn classes
+    classpath = configurations.compilerTool + sourceSets.main.runtimeClasspath
+    mainClass = 'org.teavm.cli.TeaVMRunner'
+    maxHeapSize = '768m'
+    args '-d', 'build/site', '-f', 'engine.js', '-O', '2', 'Browser'
+}

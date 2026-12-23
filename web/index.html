@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- static-head -->
+  <title>Level Check</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./desktop.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="listen" viewBox="0 0 24 24"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h5v7H6q-3 0-3-3zm18 0h-5v7h2q3 0 3-3z"/></symbol>
+    <symbol id="levels" viewBox="0 0 24 24"><path d="M3 12h3l3-9 5 18 3-9h4"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q5 7 0 14"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  </svg>
+  <header>
+    <div class="shell">
+      <h1><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M3 15v6m7-11v16m7-23v30m7-25v20m7-17v14m7-10v6"/></svg>Level Check</h1>
+      <nav aria-label="View">
+        <button id="overview" aria-pressed="true"><svg><use href="#levels"/></svg>Overview</button>
+        <button id="blind" aria-pressed="false"><svg><use href="#listen"/></svg>Blind test</button>
+      </nav>
+      <button id="open" title="Analyze a local file up to 1 GiB and 3 hours"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Open audio</button>
+      <input hidden type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.opus,.aac">
+    </div>
+  </header>
+  <main class="shell">
+    <!-- static-intro -->
+    <div id="busy" role="status"><progress></progress> <span>Loading audio library…</span></div>
+    <div id="error" role="alert" hidden></div>
+    <section id="empty" hidden>
+      <svg viewBox="0 0 24 24"><use href="#levels"/></svg>
+      <h2>Bring a podcast to the studio</h2>
+      <p>Open a local recording to hear three loudness adjustments side by side. You can also try a blind test.</p>
+      <button id="start">Open audio</button>
+      <p>Up to 1 GiB and 3 hours. Analysis stays on this computer.</p>
+    </section>
+    <div id="studio" hidden>
+      <section class="library">
+        <div class="row">
+          <button id="prev" aria-label="Previous episode"><svg><use href="#back"/></svg></button>
+          <span id="counter"></span>
+          <button id="next" aria-label="Next episode"><svg><use href="#forward"/></svg></button>
+          <span id="format"></span>
+        </div>
+        <div class="conditions" role="group" aria-label="Available audio">
+          <button id="scan" aria-pressed="true" title="Analyze the entire clip first">Full scan</button>
+          <button id="live" aria-pressed="false" title="Use only audio heard so far">Live</button>
+        </div>
+        <h2><span id="title"></span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><select id="episode" aria-label="Choose episode"></select></h2>
+        <p id="description"></p>
+      </section>
+      <section id="deck" aria-label="Player">
+        <div id="choices" role="group" aria-label="Switch audio"></div>
+        <div id="meter">
+          <div class="row">
+            <button id="loudness" aria-pressed="true">Short-term loudness</button>
+            <button id="gain" aria-pressed="false">Net gain</button>
+            <span id="unit"></span>
+            <label><input type="checkbox" id="solo"> Selected only</label>
+          </div>
+          <div id="chart">
+            <canvas aria-label="Level over time. Seek with the playback slider."></canvas>
+            <div id="needle"></div>
+            <div id="tooltip" hidden></div>
+          </div>
+        </div>
+        <div id="controls" class="row">
+          <button id="play" aria-label="Play" title="Play or pause (space)">
+            <svg viewBox="0 0 24 24"><path id="playShape" d="M6 3v18l15-9z"/></svg>
+          </button>
+          <button id="restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          <span id="elapsed"></span>
+          <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Playback position">
+          <span id="duration"></span>
+          <label class="row"><svg><use href="#speaker"/></svg><input type="range" id="volume" aria-label="Player volume" min="0" max="100" value="25"></label>
+        </div>
+        <div id="segments" class="row" role="group" aria-label="Jump to a segment"></div>
+      </section>
+      <aside id="compare" hidden>
+        <div class="row">
+          <button id="transition">Hear transition</button>
+          <label>To <select id="destination" aria-label="Second episode"></select></label>
+          <label><input type="checkbox" id="reverse"> Reverse</label>
+          <span>First 6 seconds of each host or file</span>
+        </div>
+        <p id="previewStatus" role="status"></p>
+      </aside>
+      <section id="summary">
+        <div class="row">
+          <h3>Compare versions</h3>
+          <a id="wav" download><svg><use href="#save"/></svg>WAV</a>
+          <a id="csv" download><svg><use href="#save"/></svg>CSV</a>
+        </div>
+        <p id="hint"></p>
+        <table>
+          <thead><tr><th>Version</th><th>Overall<small>LUFS</small></th><th>Host<small>LUFS</small></th><th>Peak<small>dBTP</small></th><th>Range<small>LU</small></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <details>
+          <summary>How to read these measurements</summary>
+          <p>Overall loudness covers the clip. Host is the median loudness of marked host passages. Aim for −16 LUFS in both. Peak shows the highest true peak. Range describes the spread of loudness. A dash means no reading was available.</p>
+          <p>A uses the integrated loudness. B uses the median of typical three-second passages when enough are available. C compresses peaks before applying A. The charts show three-second loudness and net gain over time. Click to seek. Overlapping traces share a value.</p>
+        </details>
+        <button id="exportOverview" hidden><svg><use href="#save"/></svg>Export all saved votes (JSON)</button>
+      </section>
+      <section id="test" hidden>
+        <h3 id="round"></h3>
+        <form id="vote">
+          <p>Keep your volume and listening setup fixed. Switch samples at the same point. Mark each time you wanted to adjust the volume.</p>
+          <div class="fields">
+            <label>Listener <input id="alias" maxlength="64" placeholder="Optional nickname"></label>
+            <label>Listening setup
+              <select id="setup">
+                <option>Unspecified</option>
+                <option>Headphones · quiet room</option>
+                <option>Phone speaker · background noise</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <div id="flags" class="fields"></div>
+          <h4>Which would you prefer for the whole episode?</h4>
+          <p id="heard" role="status"></p>
+          <div class="row" id="voteButtons">
+            <button value="0">Sample 1</button>
+            <button value="tie">Tie</button>
+            <button value="1">Sample 2</button>
+          </div>
+        </form>
+        <div id="results" hidden>
+          <p>All three pairs rated. Here’s what you heard.</p>
+          <div id="pairs"></div>
+          <button id="again">Start another round</button>
+        </div>
+        <p id="storage"></p>
+        <button id="export"><svg><use href="#save"/></svg>Export all saved votes (JSON)</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
