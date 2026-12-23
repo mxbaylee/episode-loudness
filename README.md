@@ -57,9 +57,20 @@ Double-click **Level Check.command** in Finder or run `./level-check --demo --op
 4. Use **Open audio** for your own podcast. The original is the decoded PCM reference. Download the selected WAV and CSV from **Compare versions**. For private recordings, the host field stays blank because the tool has no host labels.
 5. For a listening session, go straight to **Blind test** before studying measurements. Select an alias and setup. Listen to both samples before voting, enter wanted adjustments (zero if none), flag artifacts and rate all three pairs. Every algorithm appears on each side once. The next round reverses sides and shuffles the pairs. Votes and aliases stay in this browser profile at this origin. Export all rounds as JSON. Use separate profiles for independent listeners or finish each round before switching listeners.
 
+## Podcast benchmark
+
+Read the [real-podcast and Android results](BENCHMARKS.md). To evaluate different shows, put each show's local MP3s in a separate folder. Provide at least two shows and use recordings longer than two minutes. Folder names identify the shows. Run one of these commands for first-two-minute excerpts or complete files.
+
+```sh
+python3 podcast_benchmark.py /path/to/shows/*/*.mp3
+python3 podcast_benchmark.py --entire /path/to/shows/*/*.mp3
+```
+
+The runner writes local CSVs under `state/podcasts/openings` or `state/podcasts/complete`. Pass `--output` to keep another set. Compare openingHash values to verify that two decodes begin with identical PCM. The runner reads the full file even when scoring an excerpt, and temporary renders are removed between files. Nothing is uploaded.
+
 ## Desktop measurements
 
-Local run on December 23 with 12 generated episodes and seven macOS voices. All 72 adjusted files passed the independent peak check. These are controlled test cases. The same recording appears at two levels, and there are no real podcast or human preference results yet.
+Local run on December 23 with 12 generated episodes and seven macOS voices. All 72 adjusted files passed the independent peak check. The same recording appears at two levels. The numbers describe controlled signals without human preference data.
 
 | Condition | Method | Median host error (LU) | Median program error (LU) | Worst opening jump (LU) | Highest peak (dBTP) |
 |---|---|---:|---:|---:|---:|
@@ -71,7 +82,7 @@ Local run on December 23 with 12 generated episodes and seven macOS voices. All 
 | Live | B · Typical | 1.08 | 0.65 | 13.0 | −1.5 |
 | Live | C · Compressed | 2.20 | 0.75 | 8.9 | −1.5 |
 
-**B merits a listening test.** Within each condition it cleared the proposed numerical thresholds against A for median host improvement (at least 1 LU), worst transition regression and median program regression (at most 1 LU each). It still left large opening jumps and failed to settle in 10 of 22 host passages in each condition. On The night ferry, full-scan B moved the host to −16.1 LUFS but raised the entire episode to −9 LUFS. C changed some deliberate contrasts by 3.7 LU even after a full scan. Keep C as a diagnostic.
+**B improved synthetic host matching.** Within each condition it cleared the proposed numerical thresholds against A for median host improvement (at least 1 LU), worst transition regression and median program regression (at most 1 LU each). It still left large opening jumps and failed to settle in 10 of 22 host passages in each condition. On The night ferry, full-scan B moved the host to −16.1 LUFS but raised the entire episode to −9 LUFS. C changed some deliberate contrasts by 3.7 LU even after a full scan. Keep C as a diagnostic.
 
 Feedback is optional. In a future approved AntennaPod PR, reviewers can [compare openings in the browser](https://mxbaylee.github.io/episode-loudness/#suggested) or build the PR and try the same queue with matching off and on. Keep system volume fixed. Helpful reports include the episode, timestamp, playback speed, route and whether you reached for the volume buttons. Listen for intrusive intros, pumping and lost dynamics. No headcount or vote threshold applies. Phone playback, Android lifecycle, resource use and cross-app listening still require separate verification.
 
