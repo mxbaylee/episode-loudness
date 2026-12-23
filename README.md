@@ -22,7 +22,7 @@ This independent experiment relates to [AntennaPod #2187](https://github.com/Ant
 
 I sampled three full PBS News Hour openings and six openings from each of the other two shows on December 23, 2026. FFmpeg measured integrated loudness over 60 seconds with mono counted twice. These are examples of a cross-show difference. Dynamic ads, regional edits and episode introductions can change the readings. They do not establish the level of an entire show or a person's voice.
 
-**Load opening** asks the publisher's delivery network directly for up to 2 MiB. The request can reach ad or analytics providers. The recordings are never hosted here. If a link expires or your browser blocks a request, follow the publisher link and use Open audio with your own copy.
+For PBS and Seattle Now, **Load opening** asks the publisher's delivery network directly for up to 2 MiB. Morningstar's feed host did not consistently allow cross-origin playback from Pages. Use **Open MP3**, save the episode, then choose the saved file. The request can reach ad or analytics providers. The recordings are never hosted here. If a link expires or your browser blocks a request, follow the publisher link and use Open audio with your own copy.
 
 ## Try your own shows
 

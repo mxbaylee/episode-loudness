@@ -75,7 +75,7 @@ window.processFile = async function(file, source) {
   if (imports.length >= 2) keep.splice(keep.indexOf(imports[0]),1)
   const removed = episodes.filter(item => !keep.includes(item))
   selectLibrary([...keep,clip],clip.id)
-  for (const b of document.querySelectorAll('#suggestions button')) {
+  for (const b of document.querySelectorAll('#suggestions button[data-page]')) {
     b.textContent = episodes.some(e => e.source === b.dataset.page) ? 'Play loaded clip' : 'Load opening'
   }
   for (const item of removed) {
@@ -131,6 +131,15 @@ window.setupSuggestions = async function() {
       link.rel = 'noopener noreferrer'
       child(info,'small',item.date)
       child(row,'span',number(item.level)+' LUFS')
+      if (item.manual) {
+        const mp3 = child(row,'a','Open MP3 ↗')
+        mp3.href = item.audio
+        mp3.target = '_blank'
+        mp3.rel = 'noopener noreferrer'
+        mp3.className = 'mp3'
+        child(row,'button','Choose saved file').onclick = () => $('file').click()
+        continue
+      }
       const button = child(row,'button','Load opening')
       button.dataset.page = item.page
       button.onclick = () => importAudio(() => loadOpening(item))

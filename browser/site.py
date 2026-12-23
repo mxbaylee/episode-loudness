@@ -9,7 +9,7 @@ from fixtures import EPISODES, RATE, filter_pcm, ffmpeg, master, tune
 
 SITE = Path('build/site')
 HEAD = """<meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; connect-src 'self' blob: https://*.acast.com https://*.simplecastaudio.com https://tracking.swap.fm https://traffic.omny.fm https://*.tritondigital.com; worker-src 'self'; base-uri 'none'; form-action 'none'">"""
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; connect-src 'self' blob: https://*.acast.com https://tracking.swap.fm https://traffic.omny.fm https://*.tritondigital.com; worker-src 'self'; base-uri 'none'; form-action 'none'">"""
 INTRO = """<aside class="about">
       <strong>Podcast loudness lab</strong>
       <span>Compare automatic matching for
@@ -23,8 +23,8 @@ INTRO = """<aside class="about">
       <p>Load PBS and Seattle Now, then choose <strong>Hear transition</strong>. Compare Original with A and B.
         These first-minute readings were measured on December 23, 2026. Ads and introductions can change.</p>
       <div id="suggestions"></div>
-      <p>Load opening contacts the podcast host and its delivery partners. If streaming is unavailable,
-        use the episode link to save the MP3 and choose Open audio. Nothing is uploaded.</p>
+      <p>For Morningstar, open the MP3, save it, then choose the saved file.
+        External audio links and Load opening contact the publisher’s delivery partners. No audio is uploaded.</p>
     </details>"""
 
 
