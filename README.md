@@ -73,7 +73,15 @@ Local run on December 23 with 12 generated episodes and seven macOS voices. All 
 
 **B merits a listening test.** Within each condition it cleared the proposed numerical thresholds against A for median host improvement (at least 1 LU), worst transition regression and median program regression (at most 1 LU each). It still left large opening jumps and failed to settle in 10 of 22 host passages in each condition. On The night ferry, full-scan B moved the host to −16.1 LUFS but raised the entire episode to −9 LUFS. C changed some deliberate contrasts by 3.7 LU even after a full scan. Keep C as a diagnostic.
 
-Before choosing a policy, use separate recordings and at least five listeners. Test headphones in quiet and phone speakers in background noise. Keep playback volume fixed and compare A and B within each condition. Look for a majority reporting fewer wanted adjustments and check for intrusive intros, pumping and lost dynamics. Phone playback, Android lifecycle, resource use and cross-app listening still require separate verification.
+Feedback is optional. In a future approved AntennaPod PR, reviewers can [compare openings in the browser](https://mxbaylee.github.io/episode-loudness/#suggested) or build the PR and try the same queue with matching off and on. Keep system volume fixed. Helpful reports include the episode, timestamp, playback speed, route and whether you reached for the volume buttons. Listen for intrusive intros, pumping and lost dynamics. No headcount or vote threshold applies. Phone playback, Android lifecycle, resource use and cross-app listening still require separate verification.
+
+## Android processor benchmark
+
+The [Android cost workflow](.github/workflows/android-cost.yml) runs the individual algorithms on an API 35 x86-64 emulator. To repeat on an authorized test device with Android 14 or newer, set ANDROID_HOME and ANDROID_SERIAL, then run `android/run.sh` with JDK 21, SDK platform 36 and build-tools 36.0.0. The script loads a temporary DEX through adb, runs under ART and removes its temporary files. No app install, audio playback or network input is required on the device.
+
+Each channel layout and workload gets a fresh process, one 30-second warm-up and three 30-second trials. They exercise the same deterministic mix of harmonics, quiet sections, silence and sudden peaks. Each block holds 100 ms of 48 kHz audio. Compare CPU milliseconds per 30 seconds and p95 wall time per block. Memory columns cover approximate Java heap change during setup, runtime allocation counters, process PSS and peak RSS. Copy includes the common buffers. Peak RSS includes the runtime and test signal. The shared meter maintains both histograms even when A only requests integrated loudness.
+
+Scan measures analysis including peak estimation. Fixed playback isolates a shared −3 dB correction for A and B, with compression added for C. Live includes estimation, activity gating, gain and limiting. The harness omits decoding, disk I/O, actual player buffers and audio routing. It cannot establish device battery life, startup delay or underruns.
 
 ## Reproduce
 

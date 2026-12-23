@@ -18,10 +18,14 @@ public final class Render {
     private final int tick;
     private final int stride;
     private final byte[] bytes;
-    private final double[] original;
-    private final double[] compressed;
+    final double[] original;
+    final double[] compressed;
 
     Render(int rate, int channels) {
+        this(rate, channels, true);
+    }
+
+    Render(int rate, int channels, boolean needsCompression) {
         if ((rate != 44100 && rate != 48000) || (channels != 1 && channels != 2)) {
             throw new IllegalArgumentException("Expected 44100 or 48000 Hz and 1 or 2 channels");
         }
@@ -31,7 +35,7 @@ public final class Render {
         stride = channels * 2;
         bytes = new byte[tick * stride];
         original = new double[tick * channels];
-        compressed = new double[original.length];
+        compressed = needsCompression ? new double[original.length] : null;
     }
 
     public static void main(String[] args) throws IOException {
@@ -143,7 +147,7 @@ public final class Render {
         }
     }
 
-    private final class Activity {
+    final class Activity {
         private static final double MIN_POWER = 3.162277660168379e-6; // -55 dBFS
         private final boolean[] canMove = new boolean[10];
         private int active;
@@ -176,7 +180,7 @@ public final class Render {
 
     private record Snapshot(double estimate, double desired, double gain, double compression) {}
 
-    private final class Output implements Closeable {
+    final class Output implements Closeable {
         private final Sink sink;
         private final Limiter limiter = new Limiter(rate, channels);
         private final byte[] pcm = new byte[bytes.length];
@@ -208,7 +212,7 @@ public final class Render {
                 double delta = 0;
                 if (clock != null && clock.canMove[start / length]) {
                     double seconds = (double) n / rate;
-                    delta = Math.clamp(desired - gain, -3 * seconds, seconds);
+                    delta = Math.max(-3 * seconds, Math.min(seconds, desired - gain));
                 }
                 double scale = Math.pow(10, gain / 20);
                 double step = delta == 0 ? 1 : Math.pow(10, delta / (20 * n));
