@@ -68,6 +68,21 @@ python3 podcast_benchmark.py --entire /path/to/shows/*/*.mp3
 
 The runner writes local CSVs under `state/podcasts/openings` or `state/podcasts/complete`. Pass `--output` to keep another set. Compare openingHash values to verify that two decodes begin with identical PCM. The runner reads the full file even when scoring an excerpt, and temporary renders are removed between files. Nothing is uploaded.
 
+## Peak protection experiment
+
+[Compare four ways to handle loud peaks](BENCHMARKS.md#peak-protection-experiment) while keeping A’s integrated loudness estimate fixed. This is a desktop experiment. The browser and regular studio still use the original cap.
+
+With JDK 21, Python 3.10+ and FFmpeg installed, run any of the following from the repository root. The first two commands use the same local folder layout as the podcast benchmark. The last two use generated recordings. On macOS the fixture generator uses system voices. Check the fixture manifest before interpreting speech results on other systems.
+
+```sh
+python3 peak_trial.py /path/to/shows/*/*.mp3
+python3 peak_trial.py --entire /path/to/shows/*/*.mp3
+python3 fixtures.py state/fixtures
+python3 peak_trial.py --fixtures state/fixtures
+```
+
+Results stay under `state/peaks` in `openings`, `complete` or `fixtures`. Choose another directory with `--output`. The fixture run also creates a `stress` subdirectory with scores for one click and repeated clicks. Temporary audio is removed after each recording. With at least three shows, `omit_one_show.csv` gives the change versus the cap when leaving each show out. Positive numbers mean smaller gaps or errors. Each podcast must have a measurable opening and second minute. A missing measurement or adjusted true peak at or above −1 dBTP stops the run.
+
 ## Desktop measurements
 
 Local run on December 23 with 12 generated episodes and seven macOS voices. All 72 adjusted files passed the independent peak check. The same recording appears at two levels. The numbers describe controlled signals without human preference data.

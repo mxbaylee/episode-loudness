@@ -10,7 +10,7 @@ _Last updated: 2026-12-23_
 
 Both scan algorithms reserve 2 dB of true-peak headroom. On **28 of 35** two-minute recordings that rule forced A and B to use the same gain. The rule can also turn a quiet recording down if one peak is already near full scale. For example, the first BBC excerpt was −16.3 LUFS with a +0.2 dBTP reconstructed peak. The scan reduced the level to −18.6 LUFS. Across The Long View, median loudness moved only from −21.1 to −20.7 LUFS.
 
-The next useful experiment is to keep the estimator fixed and vary how isolated peaks constrain a scan. Compare the current constant correction with a version that lets the linked limiter catch occasional peaks. Retain the independent −1 dBTP guard. Measure how often the limiter acts, how far it turns the signal down and whether it changes deliberate contrasts. This alternative remains untested.
+The [peak protection experiment](#peak-protection-experiment) below halved the median opening gap with a 6 dB allowance. It also identified cases where frequent peaks reduced the contrast between passages.
 
 ## Two-minute openings
 
@@ -60,6 +60,64 @@ I also analyzed three complete episodes from the same sample. In each case, the 
 | [Up First](https://www.npr.org/2026/12/23/nx-s1-6089894/trump-eisenkot-meeting-trumps-red-cross-hq-sale-holiday-travel-disruptions) | 13m 06s | −17.0 | −18.6 | −18.6 | −19.3 | −16.2 | −15.9 | −16.2 |
 
 For 6 Minute English and Up First, the peak cap gave A and B the same correction as the two-minute scan. Both episodes ended up quieter than their originals. On Seattle Now, scanning the whole episode reduced gain by an additional 0.53 dB for A and 0.76 dB for B. All 18 processed downloads passed the independent peak check. Three short episodes leave the behavior on long interviews open.
+
+## Peak protection experiment
+
+**Take A with up to 6 dB of extra gain into listening tests, with +3 as the conservative comparison.** The current browser demo and the regular desktop renderer still use the original cap. This follow-up varies one part of scan A. It leaves the loudness meter, playback strategy and live mode alone.
+
+A aims for −16 LUFS with at most +12 dB of gain. The original scan also caps the gain so the largest reconstructed peak will reach at most −2 dBTP. The +3 and +6 variants relax that second constraint by up to 3 or 6 dB. The target-only variant drops the scan cap. Each variant still runs the same linked −1.5 dBTP limiter with 5 ms look-ahead and 100 ms release. FFmpeg independently checks the quantized result against −1 dBTP.
+
+### Opening levels and typical playback
+
+I fetched the same 35 episode titles again and ran all four variants on each new decode. 34 openings matched the previous experiment byte for byte. Seattle Now’s Friday Evening Headlines differed. This table uses the new baseline throughout. Gaps compare the first three seconds across 525 cross-show pairs. Overall and second-minute errors are median absolute distances from −16 LUFS. The quiet count covers excerpts below −18 LUFS.
+
+| Scan policy | Median gap, LU | Worst gap, LU | Overall error, LU | Second-minute error, LU | Quiet count |
+|---|---:|---:|---:|---:|---:|
+| Original audio | 4.3 | 13.9 | 0.9 | 1.8 | 10 |
+| Current cap | 3.6 | 13.9 | 2.0 | 2.2 | 17 |
+| +3 dB allowance | 2.3 | 13.2 | 0.0 | 1.0 | 2 |
+| +6 dB allowance | 1.8 | 13.2 | 0.0 | 0.4 | 0 |
+| Target only | 1.8 | 13.2 | 0.0 | 0.4 | 0 |
+
+The +6 policy matched target-only gain on every excerpt. It brought all 35 within 0.5 LU of target, compared with 28 for +3 and seven for the current cap. The second minute improved on 25, tied on seven and worsened on three Seattle Now episodes by up to 0.9 LU. The windows include ads, music and pauses. A median of zero reflects the meter’s 0.1 LU precision.
+
+Omitting each show in turn left the +6 policy ahead of the current cap by 0.9–2.2 LU on the median opening gap. The +3 advantage ranged from 0.2 to 1.9 LU. Each clip participates in many pairs, so these ranges describe sensitivity to the shows we picked.
+
+**Why a large gap remains.** With the +6 allowance, [Seattle Now’s Casual Friday](https://omny.fm/shows/seattle-now/casual-friday-with-joe-veyera-and-nathalie-graham-1) and [Security Now 1109](https://twit.tv/shows/security-now/episodes/1109) both measured −16.0 LUFS over two minutes. Their first three seconds measured −27.8 and −14.6 LUFS. Seattle Now reached −14.7 LUFS in the second minute. Raising the entire Seattle Now clip to match the other opening would make the rest far too loud. A single gain can match program levels while leaving very different intros.
+
+### How hard did the limiter work?
+
+The percentages count outgoing audio frames, including quiet passages and release tails. Each channel pair counts once. The first two percentages show the median across recordings. The third shows the busiest recording. Maximum cut is the deepest instantaneous reduction. A reduction measurement alone cannot tell us whether pumping is audible.
+
+| Scan policy | Median time ≥0.1 dB | Median time ≥1 dB | Worst time ≥1 dB | Longest continuous cut ≥1 dB | Maximum cut |
+|---|---:|---:|---:|---:|---:|
+| Current cap | 0% | 0% | 0% | 0 ms | 0 dB |
+| +3 dB allowance | 2.32% | 0.10% | 2.97% | 139 ms | 2.50 dB |
+| +6 dB allowance | 2.66% | 0.11% | 6.71% | 173 ms | 5.05 dB |
+| Target only | 2.66% | 0.11% | 6.71% | 173 ms | 5.05 dB |
+
+**The Long View showed the tradeoff most clearly.** Its median moved from −20.7 LUFS under the current cap to −17.8 with +3 and −16.4 with +6. The median time under at least 1 dB of reduction rose from 1.60% at +3 to 5.80% at +6. PBS News Hour reached a median −16.0 with either allowance. Across all 70 minutes together, +6 spent 1.10% of the time at a reduction of at least 1 dB. The corresponding figure for +3 was 0.57%.
+
+### Complete recordings and marked speech
+
+For the same three full episodes tested above, +6 brought 6 Minute English from −19.8 to −16.2 LUFS and Up First from −18.6 to −16.1. Seattle Now stayed at −16.0. Like its excerpt, the Seattle Now download differed from the previous experiment. The policies in this run shared one decode per title.
+
+The **three full-episode opening pairs got worse on balance**. Their median gap rose from 1.2 LU under the cap to 4.0 at +3 and 4.1 at +6. At +6 Seattle Now opened at −19.7 LUFS while the other two opened at −15.1 and −15.6. Even when scanning only the first two minutes of these same titles, the median gap grew from 0.7 to 3.2 LU. The reversal was already present in this subset. It cannot be attributed to scan length alone.
+
+In the 12 generated desktop episodes, every scan variant had 2.05 LU median absolute host error and at most 0.1 LU change in adjacent passage contrast. The limiter stayed idle throughout. These examples alone would have missed the tradeoff.
+
+For a stress test, I repeated 16 seconds of the same voice 4 dB louder. I inserted a near-full-scale, single-sample click in the louder half, then ran a separate version with four clicks per second in that half.
+
+| Policy | Contrast with one click | Contrast with repeated clicks | Time under ≥1 dB reduction, repeated |
+|---|---:|---:|---:|
+| Original / current cap | 4.0 LU | 4.1 LU | 0% |
+| +3 dB allowance | 4.0 LU | 3.2 LU | 17.44% |
+| +6 dB allowance | 3.9 LU | 2.5 LU | 30.18% |
+| Target only | 3.9 LU | 2.2 LU | 33.77% |
+
+One click cost the +6 policy only 0.1 LU of contrast. Repeated clicks cost it 1.6 LU. The next question is whether a scan can back off when peaks repeat frequently enough to suppress a passage. Keep the current policy available for comparison, especially on long interviews and dense music. Removing the cap offered no extra benefit on the 35 real openings and cost more contrast in this stress test.
+
+All 208 processed outputs passed the independent peak check. The highest measured output was −1.5 dBTP. [Run this experiment](README.md#peak-protection-experiment) on your own recordings. The CSV also reports the largest absolute deviation from the requested constant gain in non-overlapping three-second windows above −45 LUFS in the source. These short-term meter readings are rounded to 0.1 LU. No listening preference or device cost was measured in this experiment.
 
 ## Standalone Android cost
 
