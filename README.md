@@ -151,3 +151,9 @@ The first run synthesizes sources and caches renders. Rerunning the benchmark us
 Use trusted local recordings. The service listens on loopback, uses no remote assets and accepts same-origin uploads up to 1 GiB. The first audio stream must be mono or stereo and between one second and three hours. Decoding keeps 44.1 or 48 kHz and resamples other rates to 48 kHz. FFmpeg runs as an external process. No FFmpeg code or recorded audio is bundled.
 
 `state/fixtures/` contains the source demos. `state/episodes/<id>/` holds each decoded original, six renders, traces and measurements. A stereo hour at 48 kHz needs about 4.5 GiB for seven uncompressed WAVs. Files persist locally until removed. Stop the server before removing unwanted generated episode folders. Keep source files elsewhere. The browser stores votes separately. All audio, state and build products are excluded from Git.
+
+## License
+
+The original code in this repository, including the [Java loudness engine](src/), is released into the public domain under [the Unlicense](LICENSE). You can copy, modify and distribute it without attribution.
+
+Third-party software and podcast recordings retain their own terms. See the [TeaVM license](browser/licenses/TeaVM-LICENSE.txt) and [notices](browser/licenses/TeaVM-NOTICE.txt) for the browser runtime.
