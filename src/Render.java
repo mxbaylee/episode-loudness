@@ -68,7 +68,7 @@ public final class Render {
         }
     }
 
-    private int read(InputStream in) throws IOException {
+    int read(InputStream in) throws IOException {
         int n = in.readNBytes(bytes, 0, bytes.length);
         if (n % stride != 0) throw new IOException("Incomplete PCM frame");
         for (int i = 0; i < n; i += 2) {
@@ -170,7 +170,7 @@ public final class Render {
         }
     }
 
-    private static double correction(double estimate) {
+    static double correction(double estimate) {
         return Double.isFinite(estimate) ? Math.min(12, -16 - estimate) : 0;
     }
 
